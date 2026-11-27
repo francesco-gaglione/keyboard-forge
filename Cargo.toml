@@ -1,0 +1,71 @@
+# Keyboard Forge: layout editor and flasher for the ZSA Voyager, written in Rust with
+# egui and organised with the clean architecture.
+#
+#   crates/keyboard-forge-domain          entities and business rules (no dependencies)
+#   crates/keyboard-forge-application     use cases + ports (traits) the outside world implements
+#   crates/keyboard-forge-infrastructure  adapters: USB/HID, flashing, Oryx API, files, X11...
+#   crates/keyboard-forge-presentation   egui-free view logic (text, layout of the screens, commands)
+#   crates/keyboard-forge-glass          egui screens with the glass look (the only interface)
+#   src/main.rs                    composition root: wires adapters into the use cases
+#
+# Dependencies only point inwards: presentation/glass -> application -> domain,
+# infrastructure -> application -> domain. See ARCHITECTURE.md.
+
+[workspace]
+members = [
+    "crates/keyboard-forge-domain",
+    "crates/keyboard-forge-application",
+    "crates/keyboard-forge-infrastructure",
+    "crates/keyboard-forge-presentation",
+    "crates/keyboard-forge-glass",
+    "crates/keyboard-forge-overlay",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/francesco-gaglione/keyboard-forge"
+publish = false
+
+[workspace.dependencies]
+keyboard-forge-domain = { path = "crates/keyboard-forge-domain" }
+keyboard-forge-application = { path = "crates/keyboard-forge-application" }
+keyboard-forge-infrastructure = { path = "crates/keyboard-forge-infrastructure" }
+keyboard-forge-presentation = { path = "crates/keyboard-forge-presentation" }
+keyboard-forge-glass = { path = "crates/keyboard-forge-glass" }
+keyboard-forge-overlay = { path = "crates/keyboard-forge-overlay" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "6"
+x11rb = "0.13"
+nusb = "0.1"
+
+[profile.release]
+lto = "thin"
+strip = true
+codegen-units = 1
+
+[package]
+name = "keyboard-forge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "keyboard-forge"
+path = "src/main.rs"
+
+[dependencies]
+keyboard-forge-domain.workspace = true
+keyboard-forge-application.workspace = true
+keyboard-forge-infrastructure.workspace = true
+keyboard-forge-glass.workspace = true
+keyboard-forge-presentation.workspace = true
+keyboard-forge-overlay.workspace = true
+dirs.workspace = true
+libc = "0.2"
+serde_json.workspace = true

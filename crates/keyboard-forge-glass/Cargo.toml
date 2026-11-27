@@ -1,0 +1,21 @@
+[package]
+name = "keyboard-forge-glass"
+description = "Glass (blurred translucent) egui foundations of Keyboard Forge: GPU blur, solid fallback, themes, fonts."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+eframe = "0.37"
+egui-wgpu = "0.37"
+wgpu = "30"
+bytemuck = "1"
+keyboard-forge-domain.workspace = true
+keyboard-forge-application.workspace = true
+keyboard-forge-presentation.workspace = true
+egui_kittest = { version = "0.37", features = ["wgpu", "eframe"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+anyhow = "1"
+rfd = "0.18"

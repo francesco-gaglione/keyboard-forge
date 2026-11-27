@@ -1,0 +1,9 @@
+[env]
+# Load fontconfig at run time instead of linking it.
+RUST_FONTCONFIG_DLOPEN = "1"
+
+[profile.dev]
+debug = 0
+
+[profile.dev.package."*"]
+opt-level = 2

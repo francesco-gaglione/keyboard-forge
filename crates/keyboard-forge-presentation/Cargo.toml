@@ -1,0 +1,13 @@
+[package]
+name = "keyboard-forge-presentation"
+description = "UI-independent presentation logic of Keyboard Forge (no egui)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+keyboard-forge-domain.workspace = true
+keyboard-forge-application.workspace = true
+libc = "0.2"
