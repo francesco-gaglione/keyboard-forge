@@ -19,13 +19,13 @@ compiler enforces it (each crate lists only what it may use).
 * **domain** — plain Rust, no dependencies: USB tables, keyboard models and
   geometry, layouts and key classification, heatmap, smart-layer rule,
   flashing plans, settings. Unit tested.
-* **application** — `Keyboard Forge`, the core. Ports (traits) in `ports.rs`; one
+* **application** — `Forge`, the core. Ports (traits) in `ports.rs`; one
   module per feature in `use_cases/`. Adapters report from their threads
-  through a channel; `Keyboard Forge::pump()` applies everything on the UI thread.
+  through a channel; `Forge::pump()` applies everything on the UI thread.
   Tested with fake adapters.
 * **infrastructure** — adapters: sysfs scanner, hidraw link + wire protocol,
-  DFU (nusb) and HalfKay flashers, Oryx client (curl), JSON stores, X11
-  active window, XDG autostart, layer socket (`layer_socket.rs`, `LayerPublisher`; line format injected by `main.rs`, see `docs/layer-bar.md`), demo stand-ins, and placeholder hooks.
+  DFU (nusb) and HalfKay flashers, Oryx client (curl), JSON stores, active window
+  (X11, Hyprland), start at login (XDG entry or systemd user service), layer socket (`layer_socket.rs`, `LayerPublisher`; line format injected by `main.rs`, see `docs/layer-bar.md`), demo stand-ins, and placeholder hooks.
 * **presentation** — UI logic without egui, shared by every interface:
   `Mode`, flash steps, problem and version texts, the text catalogue (`i18n/`: `Lang`, one module per language with exhaustive matches; for now log sentences `log_text(&LogEvent, Lang)` and flash phases `flash_phase_text(&FlashPhase, Lang)`), layer index
   rules, picker search, commands and shortcuts, library and macro-edit rules, dock, inspector position. Depends only on domain and application (and libc for
@@ -40,7 +40,7 @@ compiler enforces it (each crate lists only what it may use).
   the state (texts are translated at draw time with `Lang::It`; the fatal sheet keeps the `LogEvent`) and the 50 ms polling of the core. Views never touch the core:
   they return events that `app.rs` applies after drawing. Depends on
   egui/wgpu, presentation, application, domain; never on infrastructure.
-  Interface texts come from the presentation catalog (`i18n`, `GlassApp.lang`; still `Lang::It` until K3). Themes come from `Settings.theme`
+  Interface texts come from the presentation catalog (`i18n`, language in `GlassApp.lang`). Themes come from `Settings.theme`
   (`System` follows egui); screenshots: `FORGE_SHOT_THEME=dark`.
 * **overlay** — badge with the active layer in a screen corner: `behavior.rs` (pure show/hide rules,
   `OverlayConfig`, time passed in, tested), `render.rs` (CPU pill + text with ab_glyph, DejaVu Sans, tested),
@@ -55,10 +55,10 @@ compiler enforces it (each crate lists only what it may use).
 1. Rules/data → `keyboard-forge-domain` (with tests).
 2. If it needs the outside world → a trait in `application/src/ports.rs`,
    an adapter in `keyboard-forge-infrastructure`, wired in `src/main.rs`.
-3. Use case → a new module in `application/src/use_cases/` (`impl Keyboard Forge`).
-4. Screen → a module in `ui/src/`: a `Page` in `pages.rs` for a section
-   behind the top row, or a panel drawn from `views.rs`; its `Action`s are
-   applied in `apply.rs`.
+3. Use case → a new module in `application/src/use_cases/` (`impl Forge`).
+4. Screen → its rules in `keyboard-forge-presentation` (tested), the drawing in
+   a module of `keyboard-forge-glass/src/`; views return events that `app.rs`
+   applies after drawing.
 
 Ready hooks: `ApiServer` (local API compatible with ZSA's Keymapp API, gRPC port 50051) and
 `UpdateChecker`: implement them and swap the adapter in `main.rs`.
