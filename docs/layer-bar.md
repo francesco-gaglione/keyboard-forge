@@ -1,29 +1,30 @@
-# Layer attivo nella barra (Waybar, Polybar)
+# Active layer in the status bar (Waybar, Polybar)
 
-Con Keyboard Forge in esecuzione, il layer attivo della tastiera è pubblicato su un socket Unix:
-`$XDG_RUNTIME_DIR/keyboard-forge/layer.sock`. Ogni cambio di layer arriva come una riga; chi si collega
-riceve subito l'ultima. Il sottocomando `keyboard-forge layer` lo legge e lo stampa su stdout.
+While Keyboard Forge runs, the keyboard's active layer is published on a Unix socket:
+`$XDG_RUNTIME_DIR/keyboard-forge/layer.sock`. Every layer change arrives as one line; a new client
+gets the latest one right away. The `keyboard-forge layer` subcommand reads it and prints it on stdout.
 
-Se Forge non è avviato o la tastiera è scollegata, la riga è «—» (classe `disconnected`); il comando
-riprova da solo ogni secondo, senza ripetere righe uguali. Se un'altra istanza di Forge possiede già il
-socket, la seconda non lo ruba e non pubblica nulla (lo dice su stderr).
+If Forge isn't running or the keyboard is unplugged, the line is "—" (class `disconnected`); the command
+retries by itself every second, without repeating identical lines. If another Forge instance already owns
+the socket, the second one doesn't take it over and publishes nothing (it says so on stderr).
 
-Per prove senza toccare un Forge vero: `KEYBOARD_FORGE_RUNTIME_DIR=<cartella>` sostituisce `$XDG_RUNTIME_DIR`
-per i socket (layer e controllo), anche per `keyboard-forge layer`. La demo (`--demo`) crea i socket solo se è impostata.
+To test without touching a real Forge: `KEYBOARD_FORGE_RUNTIME_DIR=<folder>` replaces `$XDG_RUNTIME_DIR`
+for the sockets (layer and control), for `keyboard-forge layer` too. The demo (`--demo`) creates the sockets only when it is set.
 
-Con `keyboard-forge --background` Forge resta acceso senza finestra (è così che parte l'avvio automatico) e
-pubblica il layer; un secondo avvio chiede alla prima istanza, sul socket di controllo `control.sock`, di
-aprire la finestra. Chiudere la finestra riporta in background. Si avvia anche con `just background`.
+With `keyboard-forge --background` Forge stays on without a window (that's how autostart launches it) and
+publishes the layer; starting it a second time asks the first instance, on the control socket `control.sock`,
+to open its window. See [background.md](background.md) for when closing the window keeps it running.
+`just background` starts it too.
 
-Opzioni:
+Options:
 
-- `keyboard-forge layer`: stampa la riga corrente e termina (codice 1 se Forge non è raggiungibile).
-- `--follow`: resta in esecuzione e stampa ogni cambio.
-- `--plain`: solo il testo del badge, per barre che non leggono JSON.
+- `keyboard-forge layer`: prints the current line and exits (exit code 1 if Forge can't be reached).
+- `--follow`: keeps running and prints every change.
+- `--plain`: only the badge text, for bars that don't read JSON.
 
-Se Forge non è installato, usa il percorso del binario compilato: `target/debug/keyboard-forge`
-(o `target/release/keyboard-forge`), per esempio `/home/utente/progetti/keyboard-forge/target/debug/keyboard-forge`.
-Con `just layer` si compila e si avvia il comando in modalità `--follow`.
+If Forge isn't installed, use the path of the built binary: `target/debug/keyboard-forge`
+(or `target/release/keyboard-forge`), for example `/home/user/projects/keyboard-forge/target/debug/keyboard-forge`.
+`just layer` builds and runs the command in `--follow` mode.
 
 ## Waybar
 
@@ -38,7 +39,7 @@ In `~/.config/waybar/config`:
 }
 ```
 
-La riga JSON ha `text`, `tooltip` e `class`. La classe è `layer-N` (N = indice del layer) oppure
+The JSON line has `text`, `tooltip` and `class`. The class is `layer-N` (N = layer index) or
 `disconnected`; in `~/.config/waybar/style.css`:
 
 ```css
@@ -57,25 +58,25 @@ tail = true
 format-prefix = "⌨ "
 ```
 
-## Sovrimpressione
+## Overlay
 
-La sovrimpressione (la tastiera del layer attivo in basso al centro, solo Wayland con layer-shell) è
-spenta all'inizio. Si accende e si spegne con un comando rivolto all'istanza già in esecuzione
-(anche in `--background`); acceso, resta visibile su tutti i layer, base compreso, finché la tastiera
-è collegata. Lo stato si salva nelle impostazioni e sopravvive al riavvio.
+The overlay (the keyboard of the active layer at the bottom centre of the screen, Wayland with layer-shell
+only) is off at first. It is turned on and off with a command sent to the instance already running
+(also in `--background`); when on, it stays visible on every layer, base included, while the keyboard
+is plugged in. Its state is saved in the settings and survives a restart.
 
 ```sh
-keyboard-forge overlay --toggle   # inverte
-keyboard-forge overlay --show     # accende
-keyboard-forge overlay --hide     # spegne
+keyboard-forge overlay --toggle   # flip
+keyboard-forge overlay --show     # turn on
+keyboard-forge overlay --hide     # turn off
 ```
 
-Se Forge non è in esecuzione il comando scrive un messaggio su stderr, esce con codice 1 e non ne
-avvia una. Esempio per Hyprland, in `~/.config/hypr/hyprland.conf`:
+If Forge isn't running the command prints a message on stderr, exits with code 1 and doesn't start
+one. Example for Hyprland, in `~/.config/hypr/hyprland.conf`:
 
 ```
 bind = SUPER, K, exec, keyboard-forge overlay --toggle
 ```
 
-Se il programma non è installato nel `PATH` (`~/.local/bin`) si usa il percorso completo, per esempio
-`exec, /percorso/keyboard-forge/target/debug/keyboard-forge overlay --toggle`; dal repository c'è anche `just overlay`.
+If the program isn't installed in the `PATH` (`~/.local/bin`), use the full path, for example
+`exec, /path/to/keyboard-forge/target/debug/keyboard-forge overlay --toggle`; from the repository there is also `just overlay`.

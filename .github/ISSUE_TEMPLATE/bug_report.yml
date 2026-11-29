@@ -1,0 +1,49 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got instead. Error messages or the output of `journalctl --user -u keyboard-forge` help.
+    validations:
+      required: true
+  - type: dropdown
+    id: keyboard
+    attributes:
+      label: Keyboard
+      options:
+        - Voyager
+        - Voyager + Navigator
+        - Moonlander
+        - ErgoDox EZ
+        - Planck EZ
+        - None (demo mode)
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Distribution and desktop
+      description: For example "Arch Linux, Hyprland 0.52" or "Fedora 43, GNOME 49 (Wayland)".
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Keyboard Forge version or commit
+      description: Output of `git rev-parse --short HEAD` in your clone.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Editing the layout
+        - Importing from Oryx
+        - Building the firmware (QMK)
+        - Flashing
+        - Live view / heatmap
+        - Overlay / status bar / background service
+        - Installing
+        - Other

@@ -1,24 +1,67 @@
 <p align="center">
-  <img src="assets/icon.svg" alt="Keyboard Forge icon" width="128" height="128">
+  <img src="assets/icon.svg" alt="Keyboard Forge icon" width="112" height="112">
 </p>
 
-# Keyboard Forge
+<h1 align="center">Keyboard Forge</h1>
 
-A desktop app (Rust, egui) to edit the layout of a ZSA Voyager keyboard on
-your computer and flash it in one step: change keys, holds, tap dances,
-macros, combos, key and layer colours and firmware settings (auto shift, RGB
-timeout, animations), build the firmware with QMK, and write it to the
-keyboard.
+<p align="center">
+  <b>Edit your ZSA Voyager layout on your own computer and flash it in one step.</b><br>
+  Keys, holds, tap dances, macros, combos, colours and firmware settings, built with QMK locally.
+  No Oryx round trip, no browser.
+</p>
 
-It also shows the live layout and the active layer, a typing heatmap, and can
-switch layers from the computer.
+<p align="center">
+  <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
+  <img alt="Platform: Linux" src="https://img.shields.io/badge/platform-Linux-informational">
+  <img alt="Written in Rust with egui" src="https://img.shields.io/badge/Rust-egui-orange">
+</p>
 
-> **Not affiliated with or endorsed by ZSA Technology Labs.** ZSA, Voyager,
-> Oryx and Keymapp are trademarks of their respective owners, used here only
-> to describe compatibility. This is an independent project that talks to ZSA
-> keyboards and to the Oryx layout service; it contains no code from ZSA's
-> applications. Oryx has no documented public API: the app reads your own
-> layouts the way the Oryx website does, and may stop working if Oryx changes.
+<p align="center">
+  <img src="docs/screenshots/editor-dark.png" alt="Keyboard Forge editor: layers on the left, the Voyager layout in the middle, key inspector on the right" width="860">
+</p>
+
+<p align="center">
+  <a href="#try-it-without-a-keyboard">Try the demo</a> ·
+  <a href="#installing">Install</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#keyboard-shortcuts">Shortcuts</a>
+</p>
+
+## Why
+
+Changing one key on a ZSA keyboard usually means: open Oryx in the browser,
+edit, wait for the cloud build, download the firmware, open the flashing tool,
+flash. Keyboard Forge does the whole loop in one window: pick a key, change it,
+press **Ctrl+Shift+F**, tap the reset button. The firmware is built on your
+machine with ZSA's QMK fork, and your layout lives in a file on your disk.
+
+## Features
+
+- **Full layout editor**: tap, hold, double tap and tap dance per key; macros
+  step by step; combos; per-key and per-layer colours.
+- **Firmware settings**: auto shift, RGB timeout, animations.
+- **Build and flash in one step**: QMK build on your machine, then DFU flash
+  with a real progress bar. You can also flash a firmware file downloaded
+  from Oryx.
+- **Start from your Oryx layout**: import it once, keep editing offline.
+- **Live view**: see the active layer and the keys you press, and switch
+  layers from the computer.
+- **Typing heatmap with advice**: see which keys you really use and which
+  ones are worth swapping.
+- **On-screen layer overlay** (Wayland, layer-shell) and **active layer in
+  Waybar / Polybar**, from a small background service.
+- **Keyboard-first UI**: command palette (Ctrl+K) with every shortcut, dark
+  and light theme, English and Italian.
+
+## Try it without a keyboard
+
+Demo mode runs on sample data and never talks to a keyboard:
+
+```sh
+git clone https://github.com/francesco-gaglione/keyboard-forge.git
+cd keyboard-forge
+cargo run --release -- --demo
+```
 
 ## Screenshots
 
@@ -37,7 +80,7 @@ switch layers from the computer.
 </tr>
 </table>
 
-Taken in demo mode (`cargo run -- --demo`), no keyboard needed.
+Taken in demo mode (`cargo run -- --demo`).
 
 ## Status and limits
 
@@ -59,6 +102,13 @@ A personal project, shared as is. Experimental.
 
 The interface is in English and Italian (from the system language, or from
 the app settings).
+
+> **Not affiliated with or endorsed by ZSA Technology Labs.** ZSA, Voyager,
+> Oryx and Keymapp are trademarks of their respective owners, used here only
+> to describe compatibility. This is an independent project that talks to ZSA
+> keyboards and to the Oryx layout service; it contains no code from ZSA's
+> applications. Oryx has no documented public API: the app reads your own
+> layouts the way the Oryx website does, and may stop working if Oryx changes.
 
 ## Requirements
 
@@ -106,80 +156,20 @@ service, so the new version is the one running.
 
 ## Running in background
 
-Keyboard Forge can keep running without a window. In background it stays
-connected to the keyboard and:
-
-- publishes the active layer for status bars (Waybar, Polybar);
-- shows the overlay, the layout of the active layer at the bottom of the
-  screen, when it is on;
-- answers `keyboard-forge overlay` and opens its window when you start the
-  app again.
-
-### How it starts
-
-`install.sh` picks one of two ways, never both:
-
-1. **systemd user service**, when `graphical-session.target` is active in the
-   session you install from (GNOME, KDE Plasma, compositors started through
-   uwsm...). The service runs `keyboard-forge --background` together with the
-   graphical session, starts right after the install, and restarts by itself
-   if the program crashes. Run `install.sh` from a terminal inside your
-   desktop, not over SSH or from a text console: there the target isn't
-   active. Once installed, the service stays the chosen way on later
-   installs.
-2. **XDG autostart entry**, otherwise. Desktops that follow the XDG autostart
-   standard start it at login. Some compositors ignore it (Hyprland or Sway
-   started directly): there, start it from the compositor's config, as
-   `install.sh` reminds you, for example in `~/.config/hypr/hyprland.conf`:
-
-   ```
-   exec-once = keyboard-forge --background
-   ```
-
-### Controlling the service
-
-```sh
-systemctl --user status keyboard-forge      # is it running?
-systemctl --user stop keyboard-forge        # stop it until the next login
-systemctl --user start keyboard-forge       # start it again
-systemctl --user disable keyboard-forge     # don't start at login any more
-journalctl --user -u keyboard-forge -f      # its messages
-```
-
-### Window and background
-
-- Only one copy runs at a time. Starting Keyboard Forge again (from the menu or
-  with `keyboard-forge`) opens the window of the copy already running.
-- Closing the window keeps it in background if it was started with
-  `--background`, or if the overlay is on. Otherwise closing the window quits.
-- **Quit** (Ctrl+Q, the command palette or the dock menu) always quits. The
-  service then stays off until the next login or `systemctl --user start`;
-  only a crash restarts it.
-- To try background mode by hand, without installing: `keyboard-forge --background`.
-
-The setting "Start Keyboard Forge after login" in the app follows the way
-`install.sh` chose: with the systemd service it runs
-`systemctl --user enable|disable keyboard-forge` (turning it off doesn't stop
-the copy running now), otherwise it adds or removes the XDG autostart entry.
-
-### Overlay and status bar
-
-The overlay is off at first. Turn it on and off from a running Keyboard Forge
-(window or background), for example from a compositor key binding:
-
-```sh
-keyboard-forge overlay --toggle    # or --show, --hide
-```
+After `install.sh`, Keyboard Forge keeps running without a window (a systemd
+user service, or an XDG autostart entry): it stays connected to the keyboard,
+publishes the active layer for status bars and shows the overlay when it is on.
+Starting the app again opens its window. Toggle the overlay from a compositor
+key binding:
 
 ```
 # ~/.config/hypr/hyprland.conf
 bind = SUPER, K, exec, keyboard-forge overlay --toggle
 ```
 
-Its state is saved and survives a restart. For the active layer in Waybar or
-Polybar (`keyboard-forge layer --follow`), see
-[docs/layer-bar.md](docs/layer-bar.md) (in Italian, with ready-made
-configurations).
+How it starts, how to control the service and how closing the window behaves:
+[docs/background.md](docs/background.md). Waybar and Polybar modules:
+[docs/layer-bar.md](docs/layer-bar.md).
 
 ## Building from source
 
@@ -217,6 +207,16 @@ table, `SHORTCUTS` in `crates/keyboard-forge-presentation/src/commands.rs`.
 Single keys (letters and digits) work only in Edit mode and never while a text
 field has focus: in Live and Heatmap you type on the keyboard to see it react,
 so only Ctrl shortcuts and Esc are active there.
+
+## Contributing
+
+Bug reports and ideas are welcome in the
+[issues](https://github.com/francesco-gaglione/keyboard-forge/issues): the
+bug template asks for the keyboard, the distribution and the compositor, which
+is usually what it takes to reproduce a problem. If you own a Moonlander,
+ErgoDox EZ or Planck EZ and try the app on it, a report of what works and what
+doesn't is especially useful (building and flashing were never tried there:
+read [Status and limits](#status-and-limits) first).
 
 ## License
 
