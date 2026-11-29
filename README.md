@@ -124,6 +124,23 @@ the app settings).
 
 ## Installing
 
+### From a release (no Rust needed)
+
+Download `keyboard-forge-<version>-linux-x86_64.tar.gz` from the
+[latest release](https://github.com/francesco-gaglione/keyboard-forge/releases/latest), then:
+
+```sh
+tar xzf keyboard-forge-*-linux-x86_64.tar.gz
+cd keyboard-forge-*-linux-x86_64
+sh install.sh
+```
+
+It installs the prebuilt binary with the same steps and options as below.
+Building firmware from your edits still needs QMK (see
+[Requirements](#requirements)).
+
+### From source
+
 ```sh
 git clone https://github.com/francesco-gaglione/keyboard-forge.git
 cd keyboard-forge

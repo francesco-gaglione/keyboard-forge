@@ -1,11 +1,14 @@
 #!/bin/sh
 # Installs Keyboard Forge for the current user (release build).
 #
-#   sh install.sh                 build, install binary, icon, menu entry, background at login, udev rule
+#   sh install.sh                 build (or take the prebuilt binary of a release package), install binary, icon, menu entry, background at login, udev rule
 #   sh install.sh --no-udev       skip the udev rule (the only step that needs sudo;
 #                                 skipped anyway when a rule for ZSA, vendor 3297, exists)
 #   sh install.sh --no-autostart  no start at login (and stops the background service)
 #   sh install.sh --uninstall     remove what this script installed (not the udev rule)
+#
+# In a release package (keyboard-forge-vX.Y.Z-linux-x86_64.tar.gz) the binary is
+# already built and sits next to this script: it is installed as is, no Rust needed.
 #
 # Files (XDG_DATA_HOME and XDG_CONFIG_HOME are respected):
 #   ~/.local/bin/keyboard-forge
@@ -40,7 +43,7 @@ for arg in "$@"; do
         --no-udev) udev=0 ;;
         --no-autostart) autostart=0 ;;
         --uninstall) uninstall=1 ;;
-        -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
         *) echo "Unknown option: $arg" >&2; exit 2 ;;
     esac
 done
@@ -73,9 +76,16 @@ if [ "$uninstall" = 1 ]; then
     exit 0
 fi
 
-sh "$APP_DIR/build.sh" --release
+# Release package: prebuilt binary next to this script and no sources to build.
+if [ -x "$APP_DIR/keyboard-forge" ] && [ ! -f "$APP_DIR/Cargo.toml" ]; then
+    SRC_BIN="$APP_DIR/keyboard-forge"
+    echo "Installing the prebuilt binary from this package."
+else
+    sh "$APP_DIR/build.sh" --release
+    SRC_BIN="$APP_DIR/target/release/keyboard-forge"
+fi
 mkdir -p "$BIN_DIR" "$(dirname "$SVG")" "$(dirname "$PNG")" "$(dirname "$MENU")"
-install -m 0755 "$APP_DIR/target/release/keyboard-forge" "$BIN"
+install -m 0755 "$SRC_BIN" "$BIN"
 install -m 0644 "$APP_DIR/assets/icon.svg" "$SVG"
 install -m 0644 "$APP_DIR/assets/icon.png" "$PNG"
 

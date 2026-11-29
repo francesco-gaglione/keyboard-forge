@@ -33,7 +33,7 @@ jobs:
         run: |
           name=keyboard-forge-${GITHUB_REF_NAME}-linux-x86_64
           mkdir -p "dist/$name"
-          cp target/release/keyboard-forge README.md LICENSE install-udev-rules.sh "dist/$name/"
+          cp target/release/keyboard-forge README.md LICENSE install.sh install-udev-rules.sh "dist/$name/"
           cp -r udev assets "dist/$name/"
           tar -C dist -czf "dist/$name.tar.gz" "$name"
           (cd dist && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
